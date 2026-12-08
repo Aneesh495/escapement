@@ -7,6 +7,7 @@ Copyright (C) 2026 Aneesh Krishna. All rights reserved.
 from __future__ import annotations
 import sys
 import argparse
+import math
 from .protocol import PtpHeader, PtpSync, PtpAnnounce, MessageType
 from .client import EscapementClient
 from .simulator import NetworkSimulator
@@ -58,6 +59,10 @@ def main():
         print("================================================================================")
 
     elif args.subcommand == "simulate":
+        if args.epochs <= 0:
+            sim_parser.error("--epochs must be positive")
+        if not math.isfinite(args.offset) or not math.isfinite(args.drift):
+            sim_parser.error("--offset and --drift must be finite")
         print("Running network timing simulation...")
         sim = NetworkSimulator(initial_offset_ns=args.offset, initial_drift_ppb=args.drift)
         res = sim.run(num_epochs=args.epochs)
