@@ -9,7 +9,7 @@ authors = [
     { name = "Aneesh Krishna" }
 ]
 description = "Python client SDK, protocol dissector, and compliance test harness for Escapement IEEE 1588-2019 PTP engine"
-readme = "README.md"
+readme = { text = "Escapement Python utilities for offline IEEE 1588 packet inspection and timing simulation, plus a client for a running local daemon. Run escapement-cli --help for usage.", content-type = "text/plain" }
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -17,3 +17,6 @@ classifiers = [
     "Topic :: System :: Networking"
 ]
 dependencies = []
+
+[project.scripts]
+escapement-cli = "escapement_sdk.cli:main"
