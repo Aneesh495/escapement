@@ -72,6 +72,23 @@ class TestProtocolCodecs(unittest.TestCase):
         self.assertEqual(unpacked.origin_timestamp.seconds, 1700000000)
         self.assertEqual(unpacked.origin_timestamp.nanoseconds, 123456789)
 
+    def test_timestamp_domain_and_wire_decode(self):
+        for seconds, nanos in ((-1, 0), (1 << 48, 0), (0, -1), (0, 1_000_000_000),
+                               (True, 0), (0, False), (1.5, 0)):
+            with self.subTest(seconds=seconds, nanos=nanos):
+                with self.assertRaises(ValueError):
+                    Timestamp(seconds, nanos)
+        for value in (-0.25, float("nan"), float("inf"), float("-inf"), float(1 << 48)):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    Timestamp.from_float(value)
+        limit = Timestamp((1 << 48) - 1, 999_999_999)
+        raw = PtpSync(header=self.hdr, origin_timestamp=limit).pack()
+        self.assertEqual(PtpSync.unpack(raw).origin_timestamp, limit)
+        malformed = raw[:40] + (1_000_000_000).to_bytes(4, "big")
+        with self.assertRaises(ValueError):
+            PtpSync.unpack(malformed)
+
     def test_follow_up_roundtrip(self):
         fu = PtpFollowUp(header=self.hdr, precise_origin_timestamp=self.ts)
         raw = fu.pack()
