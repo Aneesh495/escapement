@@ -6,6 +6,7 @@ Copyright (C) 2026 Aneesh Krishna. All rights reserved.
 
 from __future__ import annotations
 import enum
+import math
 import struct
 from dataclasses import dataclass, field
 from typing import List, Tuple, Optional
@@ -71,8 +72,17 @@ class Timestamp:
     seconds: int       # uint48 (0 to 2^48 - 1)
     nanoseconds: int   # uint32 (0 to 999,999,999)
 
+    def __post_init__(self):
+        if type(self.seconds) is not int or not 0 <= self.seconds < (1 << 48):
+            raise ValueError("timestamp seconds must be a uint48")
+        if type(self.nanoseconds) is not int or not 0 <= self.nanoseconds < 1_000_000_000:
+            raise ValueError("timestamp nanoseconds must be in [0, 1000000000)")
+
     @classmethod
     def from_float(cls, t_sec: float) -> Timestamp:
+        if (type(t_sec) not in (int, float) or not 0 <= t_sec < (1 << 48)
+                or not math.isfinite(t_sec)):
+            raise ValueError("timestamp seconds must be finite and within the uint48 domain")
         sec = int(t_sec)
         nsec = int((t_sec - sec) * 1e9)
         return cls(sec, nsec)
